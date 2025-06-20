@@ -11,10 +11,21 @@ var _ = fmt.Fprint
 
 func main() {
 
-	// Wait for user input
 	for {
 		fmt.Fprint(os.Stdout, "$ ")
-		command, _ := bufio.NewReader(os.Stdin).ReadString('\n')
-		fmt.Println(command[:len(command)-1] + ": command not found")
+
+		// Wait for user input
+		raw, err := bufio.NewReader(os.Stdin).ReadString('\n')
+		command := raw[:len(raw)-1]
+
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "%v: Error reading input\n", err)
+		}
+
+		if command == "exit 0" {
+			return
+		}
+
+		fmt.Fprintf(os.Stdout, "%v: command not found\n", command)
 	}
 }
