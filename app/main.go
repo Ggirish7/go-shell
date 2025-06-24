@@ -30,7 +30,7 @@ func main() {
 			fmt.Fprintf(os.Stderr, "%v: Error reading input\n", err)
 		}
 
-		// command := "type echo"
+		// command := "type echovgbhjn"
 
 		switch {
 		case BUILTINS[command]:
@@ -51,7 +51,7 @@ func main() {
 				}
 			}
 			if !found {
-				fmt.Fprintf(os.Stdout, "%v: command not found\n", command)
+				fmt.Fprintf(os.Stdout, "%v: command not found\n", arg)
 			}
 
 		default:
