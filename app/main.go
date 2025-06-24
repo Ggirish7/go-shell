@@ -97,8 +97,8 @@ func isBinPath(value string) (string, bool) {
 }
 
 func DefaultCase(command string, argv []string) {
-	if path, ok := isBinPath(command); ok {
-		cmd := exec.Command(path, argv[1:]...)
+	if _, ok := isBinPath(command); ok {
+		cmd := exec.Command(command, argv[1:]...)
 		cmd.Stdout = os.Stdout
 		cmd.Stderr = os.Stderr
 		cmd.Stdin = os.Stdin
