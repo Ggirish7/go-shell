@@ -7,12 +7,14 @@ import (
 	"strings"
 )
 
-var keywords = map[string]string{
-	"EXIT": "exit 0",
-	"ECHO": "echo",
-	"CD":   "cd",
-	"LS":   "ls",
-	"PWD":  "pwd",
+var BUILTINS = map[string]bool{
+	"exit 0": true,
+	"exit":   true,
+	"echo":   true,
+	"cd":     true,
+	"ls":     true,
+	"pwd":    true,
+	"type":   true,
 }
 
 func main() {
@@ -28,11 +30,30 @@ func main() {
 			fmt.Fprintf(os.Stderr, "%v: Error reading input\n", err)
 		}
 
+		// command := "type echo"
+
 		switch {
-		case command == keywords["EXIT"]:
+		case BUILTINS[command]:
 			os.Exit(0)
-		case strings.HasPrefix(command, keywords["ECHO"]):
+
+		case strings.HasPrefix(command, "echo"):
 			fmt.Fprintf(os.Stderr, "%s\n", command[5:])
+
+		case strings.HasPrefix(command, "type"):
+			arg := strings.TrimSpace(command[len("type"):])
+			found := false
+
+			for key := range BUILTINS {
+				if key == arg {
+					fmt.Fprintf(os.Stdout, "%s is a shell builtin\n", key)
+					found = true
+					break
+				}
+			}
+			if !found {
+				fmt.Fprintf(os.Stdout, "%v: command not found\n", command)
+			}
+
 		default:
 			fmt.Fprintf(os.Stdout, "%v: command not found\n", command)
 		}
