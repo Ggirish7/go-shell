@@ -4,58 +4,93 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
 	"strings"
+
+	"golang.org/x/sys/unix"
 )
 
-var BUILTINS = map[string]bool{
-	"exit 0": true,
-	"exit":   true,
-	"echo":   true,
-	"cd":     true,
-	"ls":     true,
-	"pwd":    true,
-	"type":   true,
-}
+var BUILTINS = []string{"exit", "echo", "type"}
 
 func main() {
 
 	for {
 		fmt.Fprint(os.Stdout, "$ ")
 
-		// Wait for user input
 		raw, err := bufio.NewReader(os.Stdin).ReadString('\n')
-		command := strings.TrimSpace(raw[:len(raw)-1])
 
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "%v: Error reading input\n", err)
+			os.Exit(1)
 		}
 
-		// command := "type echovgbhjn"
+		argv := strings.Fields(raw)
+		if len(argv) == 0 {
+			continue // Skip empty input
+		}
+		command := argv[0]
 
-		switch {
-		case BUILTINS[command]:
-			os.Exit(0)
+		switch command {
+		case "exit":
+			ExitCommand(argv)
 
-		case strings.HasPrefix(command, "echo"):
-			fmt.Fprintf(os.Stderr, "%s\n", command[5:])
+		case "echo":
+			EchoCommand(argv)
 
-		case strings.HasPrefix(command, "type"):
-			arg := strings.TrimSpace(command[len("type"):])
-			found := false
-
-			for key := range BUILTINS {
-				if key == arg {
-					fmt.Fprintf(os.Stdout, "%s is a shell builtin\n", key)
-					found = true
-					break
-				}
-			}
-			if !found {
-				fmt.Fprintf(os.Stdout, "%v: not found\n", arg)
-			}
+		case "type":
+			TypeCommand(argv)
 
 		default:
 			fmt.Fprintf(os.Stdout, "%v: command not found\n", command)
 		}
 	}
+}
+
+func ExitCommand(argv []string) {
+	code := 0
+	if len(argv) > 1 {
+		argCode, err := strconv.Atoi(argv[1])
+		if err == nil {
+			code = argCode
+		}
+	}
+	os.Exit(code)
+}
+
+func EchoCommand(argv []string) {
+	fmt.Fprintf(os.Stdout, "%s\n", strings.Join(argv[1:], " "))
+}
+
+func TypeCommand(argv []string) {
+	value := argv[1]
+
+	if slices.Contains(BUILTINS, value) {
+		fmt.Fprintf(os.Stdout, "%s is a shell builtin\n", value)
+		return
+	}
+
+	if path, ok := isBinPath(value); ok {
+		fmt.Fprintf(os.Stdout, "%s is %s\n", value, path)
+		return
+	}
+
+	fmt.Fprintf(os.Stdout, "%v: not found\n", value)
+}
+
+func isBinPath(value string) (string, bool) {
+	rawPath := os.Getenv("PATH")
+	paths := strings.Split(rawPath, string(os.PathListSeparator))
+
+	for _, path := range paths {
+		fullPath := filepath.Join(path, value)
+		if _, err := os.Stat(fullPath); err == nil {
+			// File exists and is accessible
+			if unix.Access(fullPath, unix.X_OK) == nil {
+				return fullPath, true
+			}
+		}
+	}
+	return "", false
 }
