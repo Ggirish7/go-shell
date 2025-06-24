@@ -51,7 +51,7 @@ func main() {
 				}
 			}
 			if !found {
-				fmt.Fprintf(os.Stdout, "%v: command not found\n", arg)
+				fmt.Fprintf(os.Stdout, "%v: not found\n", arg)
 			}
 
 		default:
