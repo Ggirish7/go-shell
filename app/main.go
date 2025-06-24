@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strconv"
@@ -43,7 +44,7 @@ func main() {
 			TypeCommand(argv)
 
 		default:
-			fmt.Fprintf(os.Stdout, "%v: command not found\n", command)
+			DefaultCase(command, argv)
 		}
 	}
 }
@@ -93,4 +94,19 @@ func isBinPath(value string) (string, bool) {
 		}
 	}
 	return "", false
+}
+
+func DefaultCase(command string, argv []string) {
+	if path, ok := isBinPath(command); ok {
+		cmd := exec.Command(path, argv[1:]...)
+		cmd.Stdout = os.Stdout
+		cmd.Stderr = os.Stderr
+		cmd.Stdin = os.Stdin
+
+		if err := cmd.Run(); err != nil {
+			fmt.Fprintf(os.Stderr, "%v: execution failed: %v\n", command, err)
+		}
+	} else {
+		fmt.Fprintf(os.Stdout, "%v: command not found\n", command)
+	}
 }
