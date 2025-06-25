@@ -18,6 +18,7 @@ func getBuiltins() map[string]func([]string) {
 			config.CmdEcho: Echo,
 			config.CmdType: Type,
 			config.CmdPwd:  Pwd,
+			config.CmdCd:   Cd,
 		}
 	})
 	return builtinsMap

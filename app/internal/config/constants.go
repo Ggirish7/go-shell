@@ -6,4 +6,5 @@ const (
 	CmdEcho       = "echo"
 	CmdType       = "type"
 	CmdPwd        = "pwd"
+	CmdCd         = "cd"
 )
