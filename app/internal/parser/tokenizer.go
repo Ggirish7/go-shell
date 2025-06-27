@@ -14,10 +14,23 @@ func Tokenize(input string) []string {
 	var tokens []string
 	var currentToken strings.Builder
 	inQuotes := false
+	escaped := false
 	quoteChar := rune(0)
 
 	for _, char := range input {
+
 		switch {
+
+		case escaped:
+			if char == '\n' {
+				escaped = false
+				continue
+			}
+			currentToken.WriteRune(char)
+			escaped = false
+
+		case char == '\\' && quoteChar != '\'':
+			escaped = true
 
 		case unicode.IsSpace(char) && !inQuotes:
 			if currentToken.Len() > 0 {
