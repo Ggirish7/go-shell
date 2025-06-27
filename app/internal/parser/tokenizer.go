@@ -28,7 +28,7 @@ func Tokenize(input string) []string {
 			currentToken.WriteRune(r)
 			escaped = false
 
-		case r == '\\' && quoteChar != '\'' && quoteChar != '"':
+		case r == '\\' && quoteChar != '\'':
 			escaped = true
 
 		case unicode.IsSpace(r) && !inQuotes:
