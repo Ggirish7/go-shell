@@ -11,52 +11,50 @@ func Tokenize(input string) []string {
 	if input == "" {
 		return nil
 	}
+
 	var tokens []string
 	var currentToken strings.Builder
 	inQuotes := false
 	escaped := false
 	quoteChar := rune(0)
 
-	for _, char := range input {
-
+	for _, r := range input {
 		switch {
-
 		case escaped:
-			if char == '\n' {
+			if r == '\n' {
 				escaped = false
 				continue
 			}
-			currentToken.WriteRune(char)
+			currentToken.WriteRune(r)
 			escaped = false
 
-		case char == '\\' && quoteChar != '\'':
+		case r == '\\' && quoteChar != '\'' && quoteChar != '"':
 			escaped = true
 
-		case unicode.IsSpace(char) && !inQuotes:
+		case unicode.IsSpace(r) && !inQuotes:
 			if currentToken.Len() > 0 {
 				tokens = append(tokens, currentToken.String())
 				currentToken.Reset()
 			}
 
-		case char == '\'' || char == '"':
-			if inQuotes && char == quoteChar {
+		case r == '\'' || r == '"':
+			if inQuotes && r == quoteChar {
 				inQuotes = false
+				quoteChar = 0
 			} else if !inQuotes {
 				inQuotes = true
-				quoteChar = char
+				quoteChar = r
 			} else {
-				currentToken.WriteRune(char)
+				currentToken.WriteRune(r)
 			}
 
 		default:
-			currentToken.WriteRune(char)
-
+			currentToken.WriteRune(r)
 		}
 	}
 
 	if currentToken.Len() > 0 {
 		tokens = append(tokens, currentToken.String())
-		currentToken.Reset()
 	}
 
 	return tokens
