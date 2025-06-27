@@ -6,7 +6,6 @@ import (
 )
 
 func Tokenize(input string) []string {
-
 	input = strings.TrimSpace(input)
 	if input == "" {
 		return nil
@@ -21,11 +20,18 @@ func Tokenize(input string) []string {
 	for _, r := range input {
 		switch {
 		case escaped:
-			if r == '\n' {
-				escaped = false
-				continue
+			if quoteChar == '"' {
+				switch r {
+				case '\\', '"', '$':
+					currentToken.WriteRune(r)
+				default:
+					currentToken.WriteRune('\\')
+					currentToken.WriteRune(r)
+				}
+			} else if r == '\n' {
+			} else {
+				currentToken.WriteRune(r)
 			}
-			currentToken.WriteRune(r)
 			escaped = false
 
 		case r == '\\' && quoteChar != '\'':
@@ -53,6 +59,7 @@ func Tokenize(input string) []string {
 		}
 	}
 
+	// Add final token
 	if currentToken.Len() > 0 {
 		tokens = append(tokens, currentToken.String())
 	}
