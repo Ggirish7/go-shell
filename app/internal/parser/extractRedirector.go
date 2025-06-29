@@ -9,7 +9,6 @@ func ExtractRedirector(input []string) ([]string, *os.File) {
 			if outputFile, err := os.Create(input[idx+1]); err == nil {
 				return input[:idx], outputFile
 			} else {
-				os.Stderr.WriteString("Error creating output file: " + err.Error() + "\n")
 				return input, nil
 			}
 		}

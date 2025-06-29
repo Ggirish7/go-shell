@@ -15,9 +15,7 @@ func Executor(command string, args []string) {
 		cmd.Stderr = os.Stderr
 		cmd.Stdin = os.Stdin
 
-		if err := cmd.Run(); err != nil {
-			fmt.Fprintf(os.Stderr, "%v: execution failed: %v\n", command, err)
-		}
+		cmd.Run()
 	} else {
 		fmt.Fprintf(os.Stdout, "%v: command not found\n", command)
 	}
