@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"syscall"
 
 	"github.com/codecrafters-io/shell-starter-go/app/internal/builtins"
 	"github.com/codecrafters-io/shell-starter-go/app/internal/config"
@@ -28,6 +29,11 @@ func Run() {
 			continue // Skip empty input
 		}
 
+		argv, outputFile := parser.ExtractRedirector(argv)
+		if outputFile != nil {
+			os.Stdout = outputFile
+		}
+
 		command := argv[0]
 		args := argv[1:]
 
@@ -35,6 +41,11 @@ func Run() {
 			builtins.Execute(command, args)
 		} else {
 			executor.Executor(command, args)
+		}
+
+		if outputFile != nil {
+			outputFile.Close()
+			os.Stdout = os.NewFile(uintptr(syscall.Stdout), "/dev/stdout")
 		}
 
 	}
