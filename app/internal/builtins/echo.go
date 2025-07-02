@@ -7,5 +7,20 @@ import (
 )
 
 func Echo(args []string) {
-	fmt.Fprintf(os.Stdout, "%s\n", strings.Join(args, " "))
+	newLine := true
+	output := args
+
+	if len(args) > 0 && args[0] == "-n" {
+		newLine = false
+		output = args[1:]
+	}
+
+	text := strings.Join(output, " ")
+
+	if newLine {
+		fmt.Fprintln(os.Stdout, text)
+	} else {
+		fmt.Fprint(os.Stdout, text)
+		fmt.Println()
+	}
 }

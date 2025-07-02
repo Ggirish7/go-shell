@@ -1,64 +1,48 @@
 package shell
 
 import (
-	"bufio"
-	"fmt"
 	"os"
 
-	"github.com/codecrafters-io/shell-starter-go/app/internal/builtins"
 	"github.com/codecrafters-io/shell-starter-go/app/internal/config"
 	"github.com/codecrafters-io/shell-starter-go/app/internal/executor"
-	"github.com/codecrafters-io/shell-starter-go/app/internal/parser"
+	"github.com/codecrafters-io/shell-starter-go/app/internal/utils"
+	"golang.org/x/term"
 )
 
-func Run() {
-	// This function is a placeholder for the shell's main execution loop. (REPL)
+func Run() int {
+	oldState, err := term.MakeRaw(int(os.Stdin.Fd()))
+	if err != nil {
+		return 1
+	}
+	defer term.Restore(int(os.Stdin.Fd()), oldState)
+
+	renderer := &ShellRenderer{Prompt: utils.GetDefaultPrompt()}
+	editor := NewLineEditor(renderer)
+
+	renderer.Redraw([]rune{}, 0)
+
 	for {
-		fmt.Fprintf(os.Stdout, "%s", config.DefaultPrompt)
-
-		raw, err := bufio.NewReader(os.Stdin).ReadString('\n')
-
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "%v: Error reading input\n", err)
-			continue
+		select {
+		case code := <-config.ExitShell:
+			return code
+		default:
 		}
 
-		argv := parser.Tokenize(raw)
-		if len(argv) == 0 {
-			continue // Skip empty input
+		buf := make([]byte, 1)
+		if _, err := os.Stdin.Read(buf); err != nil {
+			return 1
 		}
 
-		argv, outputFile, errorFile := parser.ExtractRedirector(argv)
+		done, command := editor.HandleKey(buf[0])
+		if done {
+			executor.HandleCommand(command)
 
-		originalStdout := os.Stdout
-		originalStderr := os.Stderr
-
-		if outputFile != nil {
-			os.Stdout = outputFile
+			select {
+			case code := <-config.ExitShell:
+				return code
+			default:
+				renderer.Redraw([]rune{}, 0)
+			}
 		}
-
-		if errorFile != nil {
-			os.Stderr = errorFile
-		}
-
-		command := argv[0]
-		args := argv[1:]
-
-		if builtins.IsBuiltin(command) {
-			builtins.Execute(command, args)
-		} else {
-			executor.Executor(command, args)
-		}
-
-		if outputFile != nil {
-			outputFile.Close()
-			os.Stdout = originalStdout
-		}
-
-		if errorFile != nil {
-			errorFile.Close()
-			os.Stderr = originalStderr
-		}
-
 	}
 }

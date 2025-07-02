@@ -1,8 +1,9 @@
 package builtins
 
 import (
-	"os"
 	"strconv"
+
+	"github.com/codecrafters-io/shell-starter-go/app/internal/config"
 )
 
 func Exit(args []string) {
@@ -13,5 +14,5 @@ func Exit(args []string) {
 			code = argCode
 		}
 	}
-	os.Exit(code)
+	config.ExitShell <- code
 }

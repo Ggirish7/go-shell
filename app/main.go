@@ -1,9 +1,12 @@
 package main
 
 import (
+	"os"
+
 	"github.com/codecrafters-io/shell-starter-go/app/internal/shell"
 )
 
 func main() {
-	shell.Run()
+	code := shell.Run()
+	os.Exit(code)
 }
