@@ -11,13 +11,15 @@ import (
 
 func HandleCommand(raw string) execctx.Result {
 	argv := parser.Tokenize(raw)
+	fmt.Printf("Received Command: %s\n", raw)
+	fmt.Printf("Tokenized Arguments: %v\n", argv)
 	if len(argv) == 0 {
 		return execctx.Success()
 	}
 
-	argv, ctx := parser.ExtractRedirector(argv, execctx.Default())
 	fmt.Fprintf(os.Stdout, "Started Successfully\r\n")
 	fmt.Println("Enter Key Pressed !")
+	argv, ctx := parser.ExtractRedirector(argv, execctx.Default())
 	defer ctx.Close()
 
 	if ctx.Err != nil {
