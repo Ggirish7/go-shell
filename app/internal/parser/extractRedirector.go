@@ -1,14 +1,17 @@
 package parser
 
 import (
+	"fmt"
 	"os"
 
 	"github.com/codecrafters-io/shell-starter-go/app/internal/execctx"
+	"github.com/codecrafters-io/shell-starter-go/app/internal/utils"
 )
 
 type RedirectContext struct {
 	*execctx.ExecContext
 	openFiles []*os.File
+	Err       error
 }
 
 func (rc *RedirectContext) Close() {
@@ -19,7 +22,11 @@ func (rc *RedirectContext) Close() {
 
 func ExtractRedirector(input []string, base *execctx.ExecContext) ([]string, *RedirectContext) {
 	rc := &RedirectContext{
-		ExecContext: base,
+		ExecContext: &execctx.ExecContext{
+			Stdin:  base.Stdin,
+			Stdout: base.Stdout,
+			Stderr: base.Stderr,
+		},
 	}
 
 	args := make([]string, 0, len(input))
@@ -31,46 +38,47 @@ func ExtractRedirector(input []string, base *execctx.ExecContext) ([]string, *Re
 			continue
 		}
 
-		if idx+1 >= len(input) {
-			args = append(args, arg)
+		if utils.IsRedirectOp(arg) {
+			if idx+1 >= len(input) {
+				rc.Err = fmt.Errorf("syntax error near unexpected token `newline'")
+				return args, rc
+			}
+			rc.applyRedirect(arg, input[idx+1])
+			skip = true
 			continue
 		}
-
-		next := input[idx+1]
-
-		switch arg {
-		case ">", "1>":
-			if f, err := os.Create(next); err == nil {
-				rc.Stdout = f
-				rc.openFiles = append(rc.openFiles, f)
-				skip = true
-			}
-
-		case ">>", "1>>":
-			if f, err := os.OpenFile(next, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644); err == nil {
-				rc.Stdout = f
-				rc.openFiles = append(rc.openFiles, f)
-				skip = true
-			}
-
-		case "2>":
-			if f, err := os.Create(next); err == nil {
-				rc.Stderr = f
-				rc.openFiles = append(rc.openFiles, f)
-				skip = true
-			}
-
-		case "2>>":
-			if f, err := os.OpenFile(next, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644); err == nil {
-				rc.Stderr = f
-				rc.openFiles = append(rc.openFiles, f)
-				skip = true
-			}
-
-		default:
-			args = append(args, arg)
-		}
+		args = append(args, arg)
 	}
 
 	return args, rc
+}
+
+func (rc *RedirectContext) applyRedirect(op, target string) {
+	var f *os.File
+	var err error
+
+	switch op {
+	case ">", "1>":
+		f, err = os.Create(target)
+	case ">>", "1>>":
+		f, err = os.OpenFile(target, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+	case "2>":
+		f, err = os.Create(target)
+	case "2>>":
+		f, err = os.OpenFile(target, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+	}
+
+	if err != nil {
+		rc.Err = fmt.Errorf("%s: No such file or directory", target)
+		return
+	}
+
+	rc.openFiles = append(rc.openFiles, f)
+
+	switch op {
+	case ">", "1>", ">>", "1>>":
+		rc.Stdout = f
+	case "2>", "2>>":
+		rc.Stderr = f
+	}
 }

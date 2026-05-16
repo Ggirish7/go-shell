@@ -14,7 +14,7 @@ type ExecContext struct {
 func Default() *ExecContext {
 	return &ExecContext{
 		Stdin:  os.Stdin,
-		Stdout: os.Stdout,
-		Stderr: os.Stderr,
+		Stdout: &RawWriter{os.Stdout},
+		Stderr: &RawWriter{os.Stderr},
 	}
 }

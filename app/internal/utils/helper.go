@@ -15,3 +15,11 @@ func GetNewline() string {
 func GetClearScreen() string {
 	return "\033[2J\033[H"
 }
+
+func IsRedirectOp(arg string) bool {
+	switch arg {
+	case ">", "1>", ">>", "1>>", "2>", "2>>":
+		return true
+	}
+	return false
+}

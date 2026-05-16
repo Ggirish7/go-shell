@@ -1,6 +1,8 @@
 package executor
 
 import (
+	"fmt"
+
 	"github.com/codecrafters-io/shell-starter-go/app/internal/builtins"
 	"github.com/codecrafters-io/shell-starter-go/app/internal/execctx"
 	"github.com/codecrafters-io/shell-starter-go/app/internal/parser"
@@ -14,6 +16,11 @@ func HandleCommand(raw string) execctx.Result {
 
 	argv, ctx := parser.ExtractRedirector(argv, execctx.Default())
 	defer ctx.Close()
+
+	if ctx.Err != nil {
+		fmt.Fprintf(ctx.Stderr, "shell: %s\n", ctx.Err.Error())
+		return execctx.Failure(1)
+	}
 
 	command, args := argv[0], argv[1:]
 
