@@ -2,7 +2,6 @@ package executor
 
 import (
 	"fmt"
-	"os"
 
 	"github.com/codecrafters-io/shell-starter-go/app/internal/builtins"
 	"github.com/codecrafters-io/shell-starter-go/app/internal/execctx"
@@ -11,14 +10,10 @@ import (
 
 func HandleCommand(raw string) execctx.Result {
 	argv := parser.Tokenize(raw)
-	fmt.Println("Received Command: ", raw)
-	fmt.Println("Tokenized Arguments: ", argv)
 	if len(argv) == 0 {
 		return execctx.Success()
 	}
 
-	fmt.Fprintf(os.Stdout, "Started Successfully\r\n")
-	fmt.Println("Enter Key Pressed !")
 	argv, ctx := parser.ExtractRedirector(argv, execctx.Default())
 	defer ctx.Close()
 
