@@ -49,7 +49,7 @@ func (le *LineEditor) HandleKey(b byte) (bool, string) {
 
 	case 12: // Ctrl+L
 		fmt.Fprint(le.renderer.out, utils.GetClearScreen())
-		// le.renderer.Redraw(le.buffer, le.cursorPos)
+		le.renderer.Redraw(le.buffer, le.cursorPos)
 
 	case 13: // Enter key
 		cmd := string(le.buffer)
@@ -95,6 +95,6 @@ func (le *LineEditor) HandleKey(b byte) (bool, string) {
 
 	}
 
-	// le.renderer.Redraw(le.buffer, le.cursorPos)
+	le.renderer.Redraw(le.buffer, le.cursorPos)
 	return false, ""
 }

@@ -1,6 +1,7 @@
 package shell
 
 import (
+	"fmt"
 	"os"
 
 	"github.com/codecrafters-io/shell-starter-go/app/internal/executor"
@@ -10,6 +11,7 @@ import (
 
 func Run() int {
 	oldState, err := term.MakeRaw(int(os.Stdin.Fd()))
+	fmt.Println("Initialized Successfully !")
 	if err != nil {
 		return 1
 	}
@@ -28,10 +30,14 @@ func Run() int {
 		done, command := editor.HandleKey(buf[0])
 		if done {
 			result := executor.HandleCommand(command)
+			fmt.Println("Executed Successfully !")
 			if result.Exit {
 				return result.Code
 			}
-			// renderer.Redraw([]rune{}, 0)
+			renderer.Redraw([]rune{}, 0)
+			fmt.Println("Redrawn Successfully !")
+			renderer.Redraw([]rune{}, 0)
+
 		}
 	}
 }

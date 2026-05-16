@@ -15,6 +15,7 @@ func HandleCommand(raw string) execctx.Result {
 	}
 
 	argv, ctx := parser.ExtractRedirector(argv, execctx.Default())
+	fmt.Println("Redirecter Extracted Successfully !")
 	defer ctx.Close()
 
 	if ctx.Err != nil {
