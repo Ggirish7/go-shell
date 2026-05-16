@@ -2,8 +2,6 @@ package executor
 
 import (
 	"fmt"
-	"io"
-	"os"
 	"os/exec"
 
 	"github.com/codecrafters-io/shell-starter-go/app/internal/execctx"
@@ -17,9 +15,9 @@ func Executor(ctx *execctx.ExecContext, command string, args []string) execctx.R
 	}
 
 	cmd := exec.Command(command, args...)
-	cmd.Stdin = unwrapReader(ctx.Stdin)
-	cmd.Stdout = unwrapWriter(ctx.Stdout)
-	cmd.Stderr = unwrapWriter(ctx.Stderr)
+	cmd.Stdout = ctx.Stdout
+	cmd.Stderr = ctx.Stderr
+	cmd.Stdin = ctx.Stdin
 
 	if err := cmd.Run(); err != nil {
 		if exitErr, ok := err.(*exec.ExitError); ok {
@@ -28,30 +26,4 @@ func Executor(ctx *execctx.ExecContext, command string, args []string) execctx.R
 		return execctx.Failure(1)
 	}
 	return execctx.Success()
-}
-
-func unwrapWriter(w any) io.Writer {
-	type unwrapper interface {
-		Unwrap() any
-	}
-
-	if u, ok := w.(unwrapper); ok {
-		if f, ok := u.Unwrap().(*os.File); ok {
-			return f
-		}
-	}
-	return w.(io.Writer)
-}
-
-func unwrapReader(r any) io.Reader {
-	type unwrapper interface {
-		Unwrap() any
-	}
-
-	if u, ok := r.(unwrapper); ok {
-		if f, ok := u.Unwrap().(*os.File); ok {
-			return f
-		}
-	}
-	return r.(io.Reader)
 }
