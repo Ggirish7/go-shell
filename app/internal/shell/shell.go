@@ -1,6 +1,7 @@
 package shell
 
 import (
+	"fmt"
 	"os"
 
 	"github.com/codecrafters-io/shell-starter-go/app/internal/executor"
@@ -27,6 +28,7 @@ func Run() int {
 
 		done, command := editor.HandleKey(buf[0])
 		if done {
+			fmt.Printf("[DEBUG] Command Entered \n")
 			result := executor.HandleCommand(command)
 			if result.Exit {
 				return result.Code
