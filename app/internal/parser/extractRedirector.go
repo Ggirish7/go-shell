@@ -59,16 +59,21 @@ func (rc *RedirectContext) applyRedirect(op, target string) {
 
 	switch op {
 	case ">", "1>":
+		fmt.Fprintf(os.Stderr, "[DEBUG] redirect op=%s target=%s\n", op, target)
 		f, err = os.Create(target)
 	case ">>", "1>>":
+		fmt.Fprintf(os.Stderr, "[DEBUG] redirect op=%s target=%s\n", op, target)
 		f, err = os.OpenFile(target, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
 	case "2>":
+		fmt.Fprintf(os.Stderr, "[DEBUG] redirect op=%s target=%s\n", op, target)
 		f, err = os.Create(target)
 	case "2>>":
+		fmt.Fprintf(os.Stderr, "[DEBUG] redirect op=%s target=%s\n", op, target)
 		f, err = os.OpenFile(target, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
 	}
 
 	if err != nil {
+		fmt.Fprintf(os.Stderr, "[DEBUG] redirect failed err=%v\n", err)
 		rc.Err = fmt.Errorf("%s: No such file or directory", target)
 		return
 	}
@@ -81,4 +86,7 @@ func (rc *RedirectContext) applyRedirect(op, target string) {
 	case "2>", "2>>":
 		rc.Stderr = f
 	}
+
+	fmt.Fprintf(os.Stderr, "[DEBUG] redirect success file=%v\n", f.Name())
+
 }
