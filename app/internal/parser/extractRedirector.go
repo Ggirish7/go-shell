@@ -59,19 +59,17 @@ func (rc *RedirectContext) applyRedirect(op, target string) {
 
 	switch op {
 	case ">", "1>":
-		// f, err = os.Create(target)
-		f, err = os.OpenFile(target, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0644)
+		f, err = os.Create(target)
 	case ">>", "1>>":
 		f, err = os.OpenFile(target, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
 	case "2>":
-		// f, err = os.Create(target)
-		f, err = os.OpenFile(target, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0644)
+		f, err = os.Create(target)
 	case "2>>":
 		f, err = os.OpenFile(target, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
 	}
 
 	if err != nil {
-		// rc.Err = fmt.Errorf("%s: No such file or directory", target)
+		rc.Err = fmt.Errorf("%s: No such file or directory", target)
 		return
 	}
 
