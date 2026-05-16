@@ -4,9 +4,11 @@ import (
 	"fmt"
 	"os"
 	"strings"
+
+	"github.com/codecrafters-io/shell-starter-go/app/internal/execctx"
 )
 
-func Echo(args []string) {
+func Echo(ctx *execctx.ExecContext, args []string) execctx.Result {
 	newLine := true
 	output := args
 
@@ -23,4 +25,5 @@ func Echo(args []string) {
 		fmt.Fprint(os.Stdout, text)
 		fmt.Println()
 	}
+	return execctx.Success()
 }

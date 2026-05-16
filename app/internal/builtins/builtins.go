@@ -4,16 +4,17 @@ import (
 	"sync"
 
 	"github.com/codecrafters-io/shell-starter-go/app/internal/config"
+	"github.com/codecrafters-io/shell-starter-go/app/internal/execctx"
 )
 
 var (
-	builtinsMap map[string]func([]string)
+	builtinsMap map[string]func(*execctx.ExecContext, []string) execctx.Result
 	once        sync.Once
 )
 
-func getBuiltins() map[string]func([]string) {
+func getBuiltins() map[string]func(*execctx.ExecContext, []string) execctx.Result {
 	once.Do(func() {
-		builtinsMap = map[string]func([]string){
+		builtinsMap = map[string]func(*execctx.ExecContext, []string) execctx.Result{
 			config.CmdExit: Exit,
 			config.CmdEcho: Echo,
 			config.CmdType: Type,
@@ -29,8 +30,9 @@ func IsBuiltin(cmd string) bool {
 	return exists
 }
 
-func Execute(cmd string, args []string) {
+func Execute(ctx *execctx.ExecContext, cmd string, args []string) execctx.Result {
 	if fn, ok := getBuiltins()[cmd]; ok {
-		fn(args)
+		return fn(ctx, args)
 	}
+	return execctx.Failure(1)
 }

@@ -2,51 +2,79 @@ package parser
 
 import (
 	"os"
+
+	"github.com/codecrafters-io/shell-starter-go/app/internal/execctx"
 )
 
-func ExtractRedirector(input []string) ([]string, *os.File, *os.File) {
+type RedirectContext struct {
+	*execctx.ExecContext
+	openFiles []*os.File
+}
 
-	var stdoutFile, stderrFile *os.File
+func (rc *RedirectContext) Close() {
+	for _, f := range rc.openFiles {
+		f.Close()
+	}
+}
+
+func ExtractRedirector(input []string, base *execctx.ExecContext) ([]string, *RedirectContext) {
+	rc := &RedirectContext{
+		ExecContext: &execctx.ExecContext{
+			Stdin:  base.Stdin,
+			Stdout: base.Stdout,
+			Stderr: base.Stderr,
+		},
+	}
+
 	args := make([]string, 0, len(input))
 	skip := false
 
 	for idx, arg := range input {
-
 		if skip {
 			skip = false
 			continue
 		}
 
-		switch {
+		if idx+1 >= len(input) {
+			args = append(args, arg)
+			continue
+		}
 
-		case arg == ">" || arg == "1>" && idx+1 < len(input):
-			if outputFile, err := os.Create(input[idx+1]); err == nil {
-				stdoutFile = outputFile
+		next := input[idx+1]
+
+		switch arg {
+		case ">", "1>":
+			if f, err := os.Create(next); err == nil {
+				rc.Stdout = f
+				rc.openFiles = append(rc.openFiles, f)
 				skip = true
 			}
 
-		case arg == ">>" || arg == "1>>" && idx+1 < len(input):
-			if outputFile, err := os.OpenFile(input[idx+1], os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644); err == nil {
-				stdoutFile = outputFile
+		case ">>", "1>>":
+			if f, err := os.OpenFile(next, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644); err == nil {
+				rc.Stdout = f
+				rc.openFiles = append(rc.openFiles, f)
 				skip = true
 			}
 
-		case arg == "2>" && idx+1 < len(input):
-			if errorFile, err := os.Create(input[idx+1]); err == nil {
-				stderrFile = errorFile
+		case "2>":
+			if f, err := os.Create(next); err == nil {
+				rc.Stderr = f
+				rc.openFiles = append(rc.openFiles, f)
 				skip = true
 			}
 
-		case arg == "2>>" && idx+1 < len(input):
-			if errorFile, err := os.OpenFile(input[idx+1], os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644); err == nil {
-				stderrFile = errorFile
+		case "2>>":
+			if f, err := os.OpenFile(next, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644); err == nil {
+				rc.Stderr = f
+				rc.openFiles = append(rc.openFiles, f)
 				skip = true
 			}
 
 		default:
 			args = append(args, arg)
-
 		}
 	}
-	return args, stdoutFile, stderrFile
+
+	return args, rc
 }

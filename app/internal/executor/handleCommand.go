@@ -1,48 +1,25 @@
 package executor
 
 import (
-	"os"
-
 	"github.com/codecrafters-io/shell-starter-go/app/internal/builtins"
+	"github.com/codecrafters-io/shell-starter-go/app/internal/execctx"
 	"github.com/codecrafters-io/shell-starter-go/app/internal/parser"
 )
 
-func HandleCommand(raw string) {
+func HandleCommand(raw string) execctx.Result {
 	argv := parser.Tokenize(raw)
 	if len(argv) == 0 {
-		return // Skip empty input
+		return execctx.Success()
 	}
 
-	argv, outputFile, errorFile := parser.ExtractRedirector(argv)
+	argv, ctx := parser.ExtractRedirector(argv, execctx.Default())
+	defer ctx.Close()
 
-	originalStdout := os.Stdout
-	originalStderr := os.Stderr
-
-	if outputFile != nil {
-		os.Stdout = outputFile
-	}
-
-	if errorFile != nil {
-		os.Stderr = errorFile
-	}
-
-	command := argv[0]
-	args := argv[1:]
+	command, args := argv[0], argv[1:]
 
 	if builtins.IsBuiltin(command) {
-		builtins.Execute(command, args)
-	} else {
-		Executor(command, args)
+		return builtins.Execute(ctx.ExecContext, command, args)
 	}
-
-	if outputFile != nil {
-		outputFile.Close()
-		os.Stdout = originalStdout
-	}
-
-	if errorFile != nil {
-		errorFile.Close()
-		os.Stderr = originalStderr
-	}
+	return Executor(ctx.ExecContext, command, args)
 
 }

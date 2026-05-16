@@ -3,10 +3,10 @@ package builtins
 import (
 	"strconv"
 
-	"github.com/codecrafters-io/shell-starter-go/app/internal/config"
+	"github.com/codecrafters-io/shell-starter-go/app/internal/execctx"
 )
 
-func Exit(args []string) {
+func Exit(ctx *execctx.ExecContext, args []string) execctx.Result {
 	code := 0
 	if len(args) > 0 {
 		argCode, err := strconv.Atoi(args[0])
@@ -14,5 +14,5 @@ func Exit(args []string) {
 			code = argCode
 		}
 	}
-	config.ExitShell <- code
+	return execctx.ExitWith(code)
 }

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"slices"
+	"strings"
 
 	"github.com/codecrafters-io/shell-starter-go/app/internal/utils"
 )
@@ -26,8 +27,7 @@ func (le *LineEditor) HandleKey(b byte) (bool, string) {
 	switch b {
 
 	case 3: // Ctrl+C
-		fmt.Fprint(os.Stdout, "^C")
-		utils.PrintNewline()
+		fmt.Fprint(le.renderer.out, "^C"+utils.GetNewline())
 		le.buffer = le.buffer[:0]
 		le.cursorPos = 0
 
@@ -37,34 +37,46 @@ func (le *LineEditor) HandleKey(b byte) (bool, string) {
 			le.buffer = []rune(suggestion[0])
 			le.cursorPos = len(le.buffer)
 		} else if len(suggestion) > 1 {
-			utils.PrintNewline()
+			var b strings.Builder
+			b.WriteString(utils.GetNewline())
 			for _, s := range suggestion {
-				fmt.Fprintf(os.Stdout, "%v ", s)
+				fmt.Fprintf(&b, "%s ", s)
 			}
-			utils.PrintNewline()
+			b.WriteString(utils.GetNewline())
+			fmt.Fprint(le.renderer.out, b.String())
 		}
+
+	case 12: // Ctrl+L
+		fmt.Fprint(le.renderer.out, utils.GetClearScreen())
+		le.renderer.Redraw(le.buffer, le.cursorPos)
 
 	case 13: // Enter key
 		cmd := string(le.buffer)
-		utils.PrintNewline()
-		le.buffer = []rune{}
+		fmt.Fprint(le.renderer.out, utils.GetNewline())
+		le.buffer = le.buffer[:0]
 		le.cursorPos = 0
 		return true, cmd
 
 	case 27:
-		seq := make([]byte, 2)
-		os.Stdin.Read(seq)
-		if seq[0] == '[' {
-			switch seq[1] {
-			case 'D': //Left
-				if le.cursorPos > 0 {
-					le.cursorPos--
-				}
-			case 'C': //Right
-				if le.cursorPos < len(le.buffer) {
-					le.cursorPos++
-				}
+		seq := make([]byte, 4)
+		n, err := os.Stdin.Read(seq)
+		if err != nil || n < 2 || seq[0] != '[' {
+			break
+		}
+		switch seq[1] {
+		case 'D': //Left
+			if le.cursorPos > 0 {
+				le.cursorPos--
 			}
+		case 'C': //Right
+			if le.cursorPos < len(le.buffer) {
+				le.cursorPos++
+			}
+		case 'A': //Up
+		case 'B': //Down
+			// case seq[1] == '3' && seq[2] == '~': //Delete
+			// case n >= 3 && seq[1] == '3' && seq[2] == '~': //Delete
+
 		}
 
 	case 127: // Backspace
@@ -74,9 +86,10 @@ func (le *LineEditor) HandleKey(b byte) (bool, string) {
 		}
 
 	default:
-		le.buffer = append(le.buffer, 0)                           // grow the slice by one
-		copy(le.buffer[le.cursorPos+1:], le.buffer[le.cursorPos:]) // shift contents right
-		le.buffer[le.cursorPos] = rune(b)                          // insert the rune
+		r, _ := utils.DecodeRune(b, os.Stdin)
+		le.buffer = append(le.buffer, 0)
+		copy(le.buffer[le.cursorPos+1:], le.buffer[le.cursorPos:])
+		le.buffer[le.cursorPos] = r
 		le.cursorPos++
 
 	}

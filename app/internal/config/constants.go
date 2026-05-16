@@ -8,5 +8,3 @@ const (
 	CmdPwd        = "pwd"
 	CmdCd         = "cd"
 )
-
-var ExitShell = make(chan int, 1)
