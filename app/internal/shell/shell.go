@@ -27,6 +27,7 @@ func Run() int {
 		}
 
 		fmt.Printf("[DEBUG] Command Entered readbyte")
+		fmt.Println("[DEBUG] Command Entered readbyte2")
 
 		done, command := editor.HandleKey(buf[0])
 		if done {
