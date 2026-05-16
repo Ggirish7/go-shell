@@ -15,6 +15,6 @@ func Default() *ExecContext {
 	return &ExecContext{
 		Stdin:  os.Stdin,
 		Stdout: &RawWriter{os.Stdout},
-		Stderr: &RawWriter{os.Stderr},
+		Stderr: &RawWriter{os.Stdout},
 	}
 }
