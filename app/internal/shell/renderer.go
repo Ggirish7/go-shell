@@ -32,3 +32,8 @@ func (s *ShellRenderer) Redraw(buffer []rune, cursorPos int) {
 
 	s.out.WriteString(b.String())
 }
+
+func (s *ShellRenderer) RedrawFresh(buffer []rune, cursorPos int) {
+	s.out.WriteString("\r\n")
+	s.Redraw(buffer, cursorPos)
+}
