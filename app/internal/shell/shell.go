@@ -1,7 +1,6 @@
 package shell
 
 import (
-	"fmt"
 	"os"
 
 	"github.com/codecrafters-io/shell-starter-go/app/internal/executor"
@@ -27,7 +26,6 @@ func Run() int {
 		}
 
 		done, command := editor.HandleKey(buf[0])
-		fmt.Printf("Read byte: %v, done: %v, command: %s\n", buf[0], done, command)
 		if done {
 			result := executor.HandleCommand(command)
 			if result.Exit {

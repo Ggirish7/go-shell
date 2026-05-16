@@ -53,6 +53,7 @@ func (le *LineEditor) HandleKey(b byte) (bool, string) {
 
 	case 13: // Enter key
 		cmd := string(le.buffer)
+		fmt.Printf("[DEBUG] Command Entered: %s\n", cmd)
 		fmt.Fprint(le.renderer.out, utils.GetNewline())
 		le.buffer = le.buffer[:0]
 		le.cursorPos = 0
