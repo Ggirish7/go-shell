@@ -38,6 +38,7 @@ func (le *LineEditor) HandleKey(b byte) (bool, string) {
 		if len(suggestion) == 1 {
 			le.buffer = []rune(suggestion[0] + " ")
 			le.cursorPos = len(le.buffer)
+			fmt.Println("[DEBUG] Command Entered pressed Tab")
 		} else if len(suggestion) > 1 {
 			var b strings.Builder
 			b.WriteString(utils.GetNewline())
