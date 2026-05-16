@@ -11,8 +11,8 @@ import (
 
 func HandleCommand(raw string) execctx.Result {
 	argv := parser.Tokenize(raw)
-	fmt.Printf("Received Command: %s\n", raw)
-	fmt.Printf("Tokenized Arguments: %v\n", argv)
+	fmt.Println("Received Command: ", raw)
+	fmt.Println("Tokenized Arguments: ", argv)
 	if len(argv) == 0 {
 		return execctx.Success()
 	}

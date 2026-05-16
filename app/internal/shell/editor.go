@@ -25,7 +25,6 @@ func NewLineEditor(renderer *ShellRenderer) *LineEditor {
 }
 
 func (le *LineEditor) HandleKey(b byte) (bool, string) {
-	fmt.Printf("[DEBUG] Command Entered handlekey")
 	switch b {
 
 	case 3: // Ctrl+C
@@ -38,7 +37,6 @@ func (le *LineEditor) HandleKey(b byte) (bool, string) {
 		if len(suggestion) == 1 {
 			le.buffer = []rune(suggestion[0] + " ")
 			le.cursorPos = len(le.buffer)
-			fmt.Println("[DEBUG] Command Entered pressed Tab")
 		} else if len(suggestion) > 1 {
 			var b strings.Builder
 			b.WriteString(utils.GetNewline())
