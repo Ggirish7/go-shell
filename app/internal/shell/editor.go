@@ -25,6 +25,7 @@ func NewLineEditor(renderer *ShellRenderer) *LineEditor {
 }
 
 func (le *LineEditor) HandleKey(b byte) (bool, string) {
+	fmt.Printf("[DEBUG] Command Entered handlekey")
 	switch b {
 
 	case 3: // Ctrl+C
