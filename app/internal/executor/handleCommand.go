@@ -2,6 +2,7 @@ package executor
 
 import (
 	"fmt"
+	"os"
 
 	"github.com/codecrafters-io/shell-starter-go/app/internal/builtins"
 	"github.com/codecrafters-io/shell-starter-go/app/internal/execctx"
@@ -15,6 +16,8 @@ func HandleCommand(raw string) execctx.Result {
 	}
 
 	argv, ctx := parser.ExtractRedirector(argv, execctx.Default())
+	fmt.Fprintf(os.Stdout, "Started Successfully\r\n")
+	fmt.Println("Enter Key Pressed !")
 	defer ctx.Close()
 
 	if ctx.Err != nil {
