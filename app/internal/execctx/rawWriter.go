@@ -18,3 +18,7 @@ func (rw *RawWriter) Write(p []byte) (int, error) {
 	_, err := rw.W.Write(translated)
 	return len(p), err
 }
+
+func (rw *RawWriter) Unwrap() io.Writer {
+	return rw.W
+}

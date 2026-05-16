@@ -31,7 +31,7 @@ func Run() int {
 			if result.Exit {
 				return result.Code
 			}
-			renderer.RedrawFresh([]rune{}, 0)
+			renderer.Redraw([]rune{}, 0)
 		}
 	}
 }
