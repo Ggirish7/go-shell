@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/codecrafters-io/shell-starter-go/app/internal/completion"
 	"github.com/codecrafters-io/shell-starter-go/app/internal/utils"
 )
 
@@ -32,7 +33,7 @@ func (le *LineEditor) HandleKey(b byte) (bool, string) {
 		le.cursorPos = 0
 
 	case 9: // TAB key
-		suggestion := utils.Complete(string(le.buffer))
+		suggestion := completion.Complete(string(le.buffer))
 		if len(suggestion) == 1 {
 			le.buffer = []rune(suggestion[0] + " ")
 			le.cursorPos = len(le.buffer)

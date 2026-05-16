@@ -1,6 +1,7 @@
 package builtins
 
 import (
+	"sort"
 	"sync"
 
 	"github.com/codecrafters-io/shell-starter-go/app/internal/config"
@@ -8,21 +9,36 @@ import (
 )
 
 var (
-	builtinsMap map[string]func(*execctx.ExecContext, []string) execctx.Result
-	once        sync.Once
+	builtinsMap     map[string]func(*execctx.ExecContext, []string) execctx.Result
+	builtinCommands []string
+	once            sync.Once
 )
 
+func initBuiltins() {
+	builtinsMap = map[string]func(*execctx.ExecContext, []string) execctx.Result{
+		config.CmdExit: Exit,
+		config.CmdEcho: Echo,
+		config.CmdType: Type,
+		config.CmdPwd:  Pwd,
+		config.CmdCd:   Cd,
+	}
+
+	builtinCommands = make([]string, 0, len(builtinsMap))
+	for cmd := range builtinsMap {
+		builtinCommands = append(builtinCommands, cmd)
+	}
+
+	sort.Strings(builtinCommands)
+}
+
 func getBuiltins() map[string]func(*execctx.ExecContext, []string) execctx.Result {
-	once.Do(func() {
-		builtinsMap = map[string]func(*execctx.ExecContext, []string) execctx.Result{
-			config.CmdExit: Exit,
-			config.CmdEcho: Echo,
-			config.CmdType: Type,
-			config.CmdPwd:  Pwd,
-			config.CmdCd:   Cd,
-		}
-	})
+	once.Do(initBuiltins)
 	return builtinsMap
+}
+
+func GetBuiltinCommands() []string {
+	getBuiltins()
+	return builtinCommands
 }
 
 func IsBuiltin(cmd string) bool {
