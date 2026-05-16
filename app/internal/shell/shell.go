@@ -9,15 +9,32 @@ import (
 )
 
 func Run() int {
-	oldState, err := term.MakeRaw(int(os.Stdin.Fd()))
-	if err != nil {
-		return 1
+	// oldState, err := term.MakeRaw(int(os.Stdin.Fd()))
+	// if err != nil {
+	// 	return 1
+	// }
+	// defer term.Restore(int(os.Stdin.Fd()), oldState)
+
+	var oldState *term.State
+
+	interactive := term.IsTerminal(int(os.Stdin.Fd())) &&
+		term.IsTerminal(int(os.Stdout.Fd()))
+
+	if interactive {
+		state, err := term.MakeRaw(int(os.Stdin.Fd()))
+		if err != nil {
+			return 1
+		}
+		oldState = state
+		defer term.Restore(int(os.Stdin.Fd()), oldState)
 	}
-	defer term.Restore(int(os.Stdin.Fd()), oldState)
 
 	renderer := NewShellRenderer(utils.GetDefaultPrompt())
 	editor := NewLineEditor(renderer)
-	renderer.Redraw([]rune{}, 0)
+
+	if interactive {
+		renderer.Redraw([]rune{}, 0)
+	}
 
 	for {
 		buf := make([]byte, 1)
@@ -31,7 +48,9 @@ func Run() int {
 			if result.Exit {
 				return result.Code
 			}
-			renderer.Redraw([]rune{}, 0)
+			if interactive {
+				renderer.Redraw([]rune{}, 0)
+			}
 		}
 	}
 }
