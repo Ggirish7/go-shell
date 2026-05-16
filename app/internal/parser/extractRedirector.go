@@ -19,11 +19,7 @@ func (rc *RedirectContext) Close() {
 
 func ExtractRedirector(input []string, base *execctx.ExecContext) ([]string, *RedirectContext) {
 	rc := &RedirectContext{
-		ExecContext: &execctx.ExecContext{
-			Stdin:  base.Stdin,
-			Stdout: base.Stdout,
-			Stderr: base.Stderr,
-		},
+		ExecContext: base,
 	}
 
 	args := make([]string, 0, len(input))
