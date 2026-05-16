@@ -34,7 +34,7 @@ func (le *LineEditor) HandleKey(b byte) (bool, string) {
 	case 9: // TAB key
 		suggestion := utils.Complete(string(le.buffer))
 		if len(suggestion) == 1 {
-			le.buffer = []rune(suggestion[0])
+			le.buffer = []rune(suggestion[0] + " ")
 			le.cursorPos = len(le.buffer)
 		} else if len(suggestion) > 1 {
 			var b strings.Builder
