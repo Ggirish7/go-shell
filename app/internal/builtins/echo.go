@@ -2,10 +2,10 @@ package builtins
 
 import (
 	"fmt"
-	"os"
 	"strings"
 
 	"github.com/codecrafters-io/shell-starter-go/app/internal/execctx"
+	"github.com/codecrafters-io/shell-starter-go/app/internal/utils"
 )
 
 func Echo(ctx *execctx.ExecContext, args []string) execctx.Result {
@@ -20,10 +20,10 @@ func Echo(ctx *execctx.ExecContext, args []string) execctx.Result {
 	text := strings.Join(output, " ")
 
 	if newLine {
-		fmt.Fprintln(os.Stdout, text)
+		fmt.Fprintln(ctx.Stdout, text)
 	} else {
-		fmt.Fprint(os.Stdout, text)
-		fmt.Println()
+		fmt.Fprint(ctx.Stdout, text)
+		fmt.Fprint(ctx.Stdout, utils.GetNewline())
 	}
 	return execctx.Success()
 }
