@@ -52,6 +52,8 @@ func (le *LineEditor) HandleKey(b byte) (bool, string) {
 		le.renderer.Redraw(le.buffer, le.cursorPos)
 
 	case 13: // Enter key
+		fmt.Fprintf(os.Stdout, "Started Successfully\r\n")
+		fmt.Println("Enter Key Pressed !")
 		cmd := string(le.buffer)
 		fmt.Fprint(le.renderer.out, utils.GetNewline())
 		le.buffer = le.buffer[:0]

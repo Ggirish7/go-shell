@@ -1,7 +1,6 @@
 package shell
 
 import (
-	"fmt"
 	"os"
 
 	"github.com/codecrafters-io/shell-starter-go/app/internal/executor"
@@ -10,9 +9,7 @@ import (
 )
 
 func Run() int {
-	fmt.Fprintf(os.Stdout, "Initialized Successfully\r\n")
 	oldState, err := term.MakeRaw(int(os.Stdin.Fd()))
-	fmt.Fprintf(os.Stdout, "Started Successfully\r\n")
 	if err != nil {
 		return 1
 	}
@@ -35,8 +32,6 @@ func Run() int {
 				return result.Code
 			}
 			renderer.Redraw([]rune{}, 0)
-			renderer.Redraw([]rune{}, 0)
-
 		}
 	}
 }
