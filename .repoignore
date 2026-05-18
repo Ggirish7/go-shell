@@ -1,17 +1,7 @@
 .git
-
-.codecrafters
-
 .gitattributes
 
-codecrafters.yml
-
 go.mod
-
 go.sum
 
 Makefile
-
-README.md
-
-your_program.sh
